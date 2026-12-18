@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tirai - Privacy preflight for agent payments on BNB Chain</title>
+<meta name="description" content="Before your AI agent pays on BNB Chain, Tirai checks what the payment leaks, generates a real AnomaPay pay address, and seals a selective-disclosure receipt.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">TIRAI<span>.</span></a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#app">Preflight</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <a class="btn small" href="#app">Launch App</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">BNB Chain Privacy Hackathon - AnomaPay track</p>
+      <h1>Your agent pays in public. Close the curtain first.</h1>
+      <p class="lede">Every transparent BNB Chain payment publishes the sender, the recipient, and the amount, forever. Tirai is a privacy preflight for AI-agent payments: scan what a wallet already leaks, generate a real AnomaPay pay address with the official SDK, check the payment against a mandate you set, and seal a receipt you can disclose selectively.</p>
+      <div class="cta">
+        <a class="btn" href="#app">Run a preflight</a>
+        <a class="btn ghost" href="#how">See the flow</a>
+      </div>
+      <ul class="facts">
+        <li>Real AnomaPay SDK keyring, generated in your browser</li>
+        <li>Live BNB Smart Chain reads, no wallet connection</li>
+        <li>No custody, no keys leave this page, no mainnet funds</li>
+      </ul>
+    </div>
+    <div class="ticket" aria-label="Example preflight verdict">
+      <div class="ticket-head"><span>PREFLIGHT</span><span id="ticketNo">No. 0001</span></div>
+      <dl>
+        <div><dt>Agent wallet</dt><dd>0x8f3e...c41a</dd></div>
+        <div><dt>Public balance</dt><dd>visible to everyone</dd></div>
+        <div><dt>Payment amount</dt><dd>hidden behind shield</dd></div>
+        <div><dt>Recipient</dt><dd>pay address, not wallet</dd></div>
+        <div><dt>Mandate</dt><dd>cap 50 USDT, allowlist on</dd></div>
+      </dl>
+      <div class="stamp">SHIELDED<br>ROUTE</div>
+      <p class="ticket-foot">What stays private: amount and recipient link. What stays verifiable: the receipt hash.</p>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <h2>Three checks before any agent payment</h2>
+    <div class="cards">
+      <article>
+        <p class="num">01</p>
+        <h3>Leak scan</h3>
+        <p>Paste a BNB Smart Chain address. Tirai reads its live balance, transaction count, and contract status from public RPC and grades how much financial history that address already exposes.</p>
+      </article>
+      <article>
+        <p class="num">02</p>
+        <h3>Shielded destination</h3>
+        <p>Generate an AnomaPay keyring with the official <code>@anomaorg/anoma-app-sdk</code> in this browser and get a shareable pay address, or validate one you received. Private keys never leave the page.</p>
+      </article>
+      <article>
+        <p class="num">03</p>
+        <h3>Mandate and receipt</h3>
+        <p>Set a per-payment cap and an allowlist. Tirai checks the planned payment against the mandate and seals a SHA-256 receipt you can show an auditor without revealing the amount to the public.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="app" class="app">
+    <div class="app-head">
+      <h2>Preflight console</h2>
+      <p id="chainStatus" class="status">BNB Smart Chain: checking public RPC...</p>
+    </div>
+
+    <div class="grid">
+      <article class="panel">
+        <h3>1. Leak scan</h3>
+        <label>BNB Smart Chain address
+          <input id="scanAddress" placeholder="0x..." autocomplete="off" spellcheck="false">
+        </label>
+        <button class="btn" id="scanBtn">Scan address</button>
+        <div id="scanOut" class="out" aria-live="polite">No scan yet. The scan is read-only and needs no wallet.</div>
+      </article>
+
+      <article class="panel">
+        <h3>2. AnomaPay pay address</h3>
+        <button class="btn" id="genBtn">Generate keyring and pay address</button>
+        <div id="genOut" class="out" aria-live="polite">Uses the official AnomaPay SDK. Generation happens locally.</div>
+        <label>Or validate a pay address you received
+          <textarea id="payInput" rows="3" placeholder="Paste an AnomaPay pay address" spellcheck="false"></textarea>
+        </label>
+        <button class="btn ghost" id="validateBtn">Validate pay address</button>
+        <div id="validateOut" class="out" aria-live="polite"></div>
+      </article>
+
+      <article class="panel wide">
+        <h3>3. Agent payment mandate</h3>
+        <div class="form-grid">
+          <label>Planned amount (USDT)
+            <input id="amount" type="number" min="0" step="0.01" value="25">
+          </label>
+          <label>Per-payment cap (USDT)
+            <input id="cap" type="number" min="0" step="0.01" value="50">
+          </label>
+          <label>Recipient label
+            <input id="recipient" value="data-provider-01">
+          </label>
+          <label>Allowlist (comma separated)
+            <input id="allowlist" value="data-provider-01, compute-node-7">
+          </label>
+        </div>
+        <button class="btn" id="checkBtn">Check mandate and seal receipt</button>
+        <div id="mandateOut" class="out" aria-live="polite">The receipt binds amount, recipient, cap, pay address, and time into one hash.</div>
+      </article>
+    </div>
+  </section>
+
+  <section id="limits" class="limits">
+    <h2>Honest limits</h2>
+    <ul>
+      <li>Tirai is a preflight and receipt tool. It does not move funds, hold keys, or submit shielded transfers. The shielded payment itself runs through AnomaPay.</li>
+      <li>The leak scan reads public BNB Smart Chain state only: balance, transaction count, and whether the address is a contract. It is a heuristic grade, not a deanonymization audit.</li>
+      <li>A generated keyring lives only in this page session. Export and store it securely before using the pay address for real funds. Losing it means losing access to resources sent to it.</li>
+      <li>Built for the BNB Chain Privacy Hackathon, AnomaPay track. No users, no revenue, no mainnet funds touched.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Tirai - privacy preflight for agent payments. Built by Icharu.</p>
+  <p><a href="https://docs.anoma.net/getting-started">AnomaPay SDK docs</a> - <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon">Hackathon page</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
